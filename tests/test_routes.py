@@ -193,7 +193,8 @@ class TestEvents:
 
 class TestErrorHandlers:
     def test_404_json(self, client):
-        r = client.get("/nonexistent-route-xyz")
+        # Use a multi-segment path so it doesn't match /<short_code>
+        r = client.get("/this/route/does/not/exist")
         assert r.status_code == 404 and "error" in r.get_json()
 
     def test_405_json(self, client):

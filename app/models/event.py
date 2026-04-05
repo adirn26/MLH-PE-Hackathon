@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from peewee import CharField, DateTimeField, TextField, ForeignKeyField, DoesNotExist
 from app.database import BaseModel
 from app.models.user import User
@@ -11,7 +11,7 @@ class Event(BaseModel):
     url = ForeignKeyField(URL, backref="events", null=True, on_delete="SET NULL")
     user = ForeignKeyField(User, backref="events", null=True, on_delete="SET NULL")
     event_type = CharField(max_length=50)
-    timestamp = DateTimeField(default=datetime.utcnow)
+    timestamp = DateTimeField(default=lambda: datetime.now(timezone.utc))
     details = TextField(default="")
 
     class Meta:

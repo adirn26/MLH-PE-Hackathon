@@ -1,5 +1,5 @@
 import string, random
-from datetime import datetime
+from datetime import datetime, timezone
 from urllib.parse import urlparse
 from peewee import (
     CharField, BooleanField, DateTimeField,
@@ -15,8 +15,8 @@ class URL(BaseModel):
     original_url = CharField(max_length=2048)
     title = CharField(max_length=255, default="")
     is_active = BooleanField(default=True)
-    created_at = DateTimeField(default=datetime.utcnow)
-    updated_at = DateTimeField(default=datetime.utcnow)
+    created_at = DateTimeField(default=lambda: datetime.now(timezone.utc))
+    updated_at = DateTimeField(default=lambda: datetime.now(timezone.utc))
 
     class Meta:
         table_name = "urls"
@@ -124,7 +124,7 @@ class URL(BaseModel):
             return None
 
     def deactivate(self):
-        URL.update(is_active=False, updated_at=datetime.utcnow()).where(URL.id == self.id).execute()
+        URL.update(is_active=False, updated_at=datetime.now(timezone.utc)).where(URL.id == self.id).execute()
         self.is_active = False
 
     def update_url(self, data):
@@ -138,7 +138,7 @@ class URL(BaseModel):
             fields["title"] = data["title"].strip() if data["title"] else ""
         if not fields:
             raise ValueError("No valid fields to update")
-        fields["updated_at"] = datetime.utcnow()
+        fields["updated_at"] = datetime.now(timezone.utc)
         URL.update(**fields).where(URL.id == self.id).execute()
         updated = URL.get_by_id(self.id)
         for k, v in fields.items():

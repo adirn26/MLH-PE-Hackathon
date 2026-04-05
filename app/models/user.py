@@ -1,5 +1,5 @@
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 from peewee import CharField, DateTimeField, DoesNotExist
 from app.database import BaseModel
 
@@ -7,7 +7,7 @@ from app.database import BaseModel
 class User(BaseModel):
     username = CharField(max_length=100, index=True)
     email = CharField(max_length=255, unique=True)
-    created_at = DateTimeField(default=datetime.utcnow)
+    created_at = DateTimeField(default=lambda: datetime.now(timezone.utc))
 
     class Meta:
         table_name = "users"
